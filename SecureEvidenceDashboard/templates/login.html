@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center align-items-center vh-100">
+    <div class="col-md-6 col-lg-4">
+        <div class="card card-dark shadow-lg border-secondary">
+            <div class="card-body p-4">
+                <h3 class="card-title text-center mb-3">Secure Login</h3>
+                <p class="text-center text-muted">Authorized access only. All activity is audited.</p>
+                <form method="POST" novalidate>
+                    {{ form.csrf_token }}
+                    <div class="mb-3">
+                        {{ form.username.label(class='form-label') }}
+                        {{ form.username(class='form-control form-control-dark', placeholder='Username') }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.password.label(class='form-label') }}
+                        {{ form.password(class='form-control form-control-dark', id='passwordField', placeholder='Password') }}
+                    </div>
+                    <div class="form-check mb-3 text-white-50">
+                        <input class="form-check-input" type="checkbox" id="showPassword" onclick="togglePassword()">
+                        <label class="form-check-label" for="showPassword">Show Password</label>
+                    </div>
+                    <div class="d-grid gap-2">
+                        {{ form.submit(class='btn btn-primary btn-lg') }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+function togglePassword() {
+    const field = document.getElementById('passwordField');
+    field.type = field.type === 'password' ? 'text' : 'password';
+}
+</script>
+{% endblock %}

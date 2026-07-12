@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div>
+        <h1 class="fw-bold">User Management</h1>
+        <p class="text-muted">Admins can create accounts, reset passwords, and manage roles.</p>
+    </div>
+    <a class="btn btn-outline-light" href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="card card-dark border-secondary shadow-sm p-4">
+            <h5 class="mb-4">Create New User</h5>
+            <form method="POST">
+                {{ form.csrf_token }}
+                <div class="mb-3">
+                    {{ form.username.label(class='form-label') }}
+                    {{ form.username(class='form-control form-control-dark') }}
+                </div>
+                <div class="mb-3">
+                    {{ form.password.label(class='form-label') }}
+                    {{ form.password(class='form-control form-control-dark') }}
+                </div>
+                <div class="mb-3">
+                    {{ form.role.label(class='form-label') }}
+                    {{ form.role(class='form-select form-select-dark') }}
+                </div>
+                <div class="d-grid">
+                    {{ form.submit(class='btn btn-primary') }}
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card card-dark border-secondary shadow-sm overflow-auto">
+            <div class="table-responsive">
+                <table class="table table-dark table-striped mb-0 align-middle">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Username</th>
+                            <th>Role</th>
+                            <th>Active</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                            <tr>
+                                <td>{{ user.id }}</td>
+                                <td>{{ user.username }}</td>
+                                <td>{{ user.role }}</td>
+                                <td>{{ 'Yes' if user.is_active else 'No' }}</td>
+                                <td class="text-end">
+                                    <form method="POST" action="{{ url_for('user_action') }}" class="d-inline">
+                                        {{ csrf_token() }}
+                                        <input type="hidden" name="user_id" value="{{ user.id }}" />
+                                        <button name="action" value="make_admin" class="btn btn-sm btn-outline-light me-1">Admin</button>
+                                        <button name="action" value="make_investigator" class="btn btn-sm btn-outline-light me-1">Investigator</button>
+                                        <button name="action" value="disable" class="btn btn-sm btn-warning me-1">Disable</button>
+                                    </form>
+                                    <form method="POST" action="{{ url_for('user_action') }}" class="d-inline">
+                                        {{ csrf_token() }}
+                                        <input type="hidden" name="user_id" value="{{ user.id }}" />
+                                        <input type="hidden" name="new_password" value="Reset123!" />
+                                        <button name="action" value="reset_password" class="btn btn-sm btn-danger">Reset PW</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="5" class="text-center py-4">No users found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

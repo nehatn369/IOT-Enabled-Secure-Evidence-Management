@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div>
+        <h1 class="fw-bold">Audit Logs</h1>
+        <p class="text-muted">All security and data actions are tracked for accountability.</p>
+    </div>
+    <a class="btn btn-outline-light" href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+</div>
+
+<div class="card card-dark border-secondary shadow-sm overflow-auto">
+    <div class="table-responsive">
+        <table class="table table-dark table-striped mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>User</th>
+                    <th>Action</th>
+                    <th>Details</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                    <tr>
+                        <td>{{ log.created_at }}</td>
+                        <td>{{ log.username or 'system' }}</td>
+                        <td>{{ log.action }}</td>
+                        <td class="text-truncate" style="max-width: 340px;">{{ log.details }}</td>
+                        <td><span class="badge bg-{{ 'success' if log.status == 'success' else 'danger' }}">{{ log.status }}</span></td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5" class="text-center py-4">No audit logs available.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

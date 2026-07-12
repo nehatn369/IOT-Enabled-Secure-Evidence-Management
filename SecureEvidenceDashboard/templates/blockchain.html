@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div>
+        <h1 class="fw-bold">Blockchain Verification</h1>
+        <p class="text-muted">Inspect the integrity of the evidence chain and identify mismatches.</p>
+    </div>
+    <form method="POST">
+        {{ csrf_token() }}
+        <button class="btn btn-primary">Verify All Records</button>
+    </form>
+</div>
+
+<div class="card card-dark border-secondary shadow-sm overflow-auto">
+    <div class="table-responsive">
+        <table class="table table-dark table-striped mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>File Name</th>
+                    <th>Timestamp</th>
+                    <th>Current Hash</th>
+                    <th>Previous Hash</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                    <tr>
+                        <td>{{ record.id }}</td>
+                        <td>{{ record.file_name }}</td>
+                        <td>{{ record.timestamp }}</td>
+                        <td class="text-truncate" style="max-width: 210px;">{{ record.current_hash }}</td>
+                        <td class="text-truncate" style="max-width: 210px;">{{ record.previous_hash }}</td>
+                        <td><span class="badge bg-{{ 'success' if record.status == 'VALID' else 'danger' }}">{{ record.status }}</span></td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="6" class="text-center py-4">No blockchain records found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

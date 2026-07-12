@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div>
+        <h1 class="fw-bold">Evidence Management</h1>
+        <p class="text-muted">Search, verify, and download records from the evidence ledger.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-primary" href="{{ url_for('upload') }}">Upload Evidence</a>
+        <a class="btn btn-outline-light" href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+    </div>
+</div>
+
+<div class="card card-dark border-secondary shadow-sm mb-4 p-3">
+    <form class="row g-3" method="GET">
+        <div class="col-md-4">
+            <input type="text" name="search" value="{{ search }}" class="form-control form-control-dark" placeholder="Search by file name" />
+        </div>
+        <div class="col-md-3">
+            <input type="text" name="uploaded_by" value="{{ uploaded_by }}" class="form-control form-control-dark" placeholder="Uploaded by" />
+        </div>
+        <div class="col-md-2">
+            <input type="date" name="date_from" value="{{ date_from }}" class="form-control form-control-dark" />
+        </div>
+        <div class="col-md-2">
+            <input type="date" name="date_to" value="{{ date_to }}" class="form-control form-control-dark" />
+        </div>
+        <div class="col-md-1 d-grid">
+            <button class="btn btn-primary">Filter</button>
+        </div>
+    </form>
+</div>
+
+<div class="card card-dark border-secondary shadow-sm overflow-auto">
+    <div class="table-responsive">
+        <table class="table table-dark table-striped align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>File Name</th>
+                    <th>Uploaded By</th>
+                    <th>Timestamp</th>
+                    <th>Current Hash</th>
+                    <th>Previous Hash</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                    <tr>
+                        <td>{{ record.id }}</td>
+                        <td>{{ record.file_name }}</td>
+                        <td>{{ record.uploaded_by }}</td>
+                        <td>{{ record.timestamp }}</td>
+                        <td class="text-truncate" style="max-width: 210px;">{{ record.current_hash }}</td>
+                        <td class="text-truncate" style="max-width: 210px;">{{ record.previous_hash }}</td>
+                        <td><span class="badge bg-{{ 'danger' if record.tamper_status == 'Tampered' else 'success' }}">{{ record.tamper_status }}</span></td>
+                        <td class="text-end">
+                            <a href="{{ url_for('download_evidence', record_id=record.id) }}" class="btn btn-sm btn-outline-light me-2">Download</a>
+                            <a href="{{ url_for('verify_evidence', record_id=record.id) }}" class="btn btn-sm btn-secondary">Verify</a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="8" class="text-center py-4">No records found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

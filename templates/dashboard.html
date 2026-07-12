@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Evidence Control Center</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="dashboard-body">
+    
+    <nav class="sidebar glass-panel">
+        <div class="sidebar-header">
+            <div class="shield-icon small">🛡️</div>
+            <h2>SecureDB</h2>
+        </div>
+        <ul class="nav-links">
+            <li class="active"><a href="#">📊 Dashboard</a></li>
+            <li><a href="#" id="btn-upload">📤 Manual Upload</a></li>
+            <li><a href="#" id="btn-decrypt">🔓 Decrypt File</a></li>
+            <li><a href="#" id="btn-sensor">🎥 Arm Sensor</a></li>
+            <li><a href="#" id="btn-tamper" class="text-danger">🚨 Tamper Check</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <p>Admin: <strong style="color: var(--accent);">{{ username }}</strong></p>
+            <a href="{{ url_for('logout') }}" class="btn-logout">Logout</a>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <header>
+            <h1>Command Center</h1>
+            <p>Real-time Blockchain-Verified Evidence System.</p>
+        </header>
+
+        <!-- Stats Row -->
+        <div class="stats-grid">
+            <div class="stat-card glass-panel">
+                <h3>Total Evidence (DB)</h3>
+                <div class="stat-value" id="stat-db-count">...</div>
+            </div>
+            <div class="stat-card glass-panel">
+                <h3>Files in Azure Cloud</h3>
+                <div class="stat-value" id="stat-cloud-count">...</div>
+            </div>
+            <div class="stat-card glass-panel">
+                <h3>Total Storage</h3>
+                <div class="stat-value" id="stat-cloud-size">...</div>
+                <div class="stat-label">Megabytes</div>
+            </div>
+            <div class="stat-card glass-panel highlight-card">
+                <h3>Sensor Status</h3>
+                <div class="stat-value text-glow" id="sensor-status-label" style="font-size: 1.2rem; margin-top: 10px;">Checking...</div>
+            </div>
+        </div>
+
+        <!-- Camera Monitor Section (Enlarged) -->
+        <section class="camera-section glass-panel" style="margin-bottom: 25px;">
+            <h2>🎥 Live Monitor (Zero-Lag)</h2>
+            <div class="camera-container" style="background: #000; height: 480px; border-radius: 12px; margin: 15px 0; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 1px solid rgba(255,255,255,0.1);">
+                <img id="webcam-feed" src="" alt="Webcam offline" style="display: none; width: 100%; height: 100%; object-fit: contain;">
+                <span id="webcam-offline-text" style="color: var(--text-muted); font-size: 16px;">Sensor is Disarmed</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span id="camera-status-text" style="color: #64748b; font-size: 16px;">Offline</span>
+                <button id="btn-disarm" class="btn-primary" style="width: auto; padding: 10px 20px; font-size: 14px; background: linear-gradient(135deg, #ff0844 0%, #ffb199 100%); color: white; display: none;">Stop Recording</button>
+            </div>
+        </section>
+
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 25px;">
+            <!-- Evidence Ledger -->
+            <section class="records-section glass-panel">
+                <h2>Evidence Ledger</h2>
+                <div style="overflow-x: auto;">
+                    <table id="records-table">
+                        <thead>
+                            <tr>
+                                <th>Case Folder</th>
+                                <th>File Name</th>
+                                <th>Hash (SHA-256)</th>
+                                <th>Timestamp</th>
+                                <th>Uploader</th>
+                            </tr>
+                        </thead>
+                        <tbody id="records-body">
+                            <!-- Data injected via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            
+            <!-- Security Audit Logs -->
+            <section class="audit-section glass-panel" style="max-height: 500px; overflow-y: auto;">
+                <h2>Security Audit Logs</h2>
+                <ul id="audit-logs-list" style="list-style: none; padding: 0; margin-top: 15px;">
+                    <!-- Data injected via JS -->
+                </ul>
+            </section>
+        </div>
+    </main>
+
+    <!-- Upload Modal -->
+    <div id="upload-modal" class="modal">
+        <div class="modal-content glass-panel">
+            <span class="close-btn" data-close="upload-modal">&times;</span>
+            <h2>Upload Evidence</h2>
+            <form id="upload-form">
+                <div class="form-group">
+                    <label>Select File</label>
+                    <input type="file" id="upload-file" required>
+                </div>
+                <div class="form-group">
+                    <label>Case/Thief Folder Name</label>
+                    <input type="text" id="upload-folder" placeholder="e.g. Thief_A" required>
+                </div>
+                <div class="form-group">
+                    <label>Encryption Password</label>
+                    <input type="password" id="upload-password" placeholder="Enter secure key" required>
+                </div>
+                <button type="submit" class="btn-primary" id="submit-upload">Encrypt & Upload</button>
+            </form>
+            <div id="upload-status" class="status-msg"></div>
+        </div>
+    </div>
+
+    <!-- Decrypt Modal -->
+    <div id="decrypt-modal" class="modal">
+        <div class="modal-content glass-panel">
+            <span class="close-btn">&times;</span>
+            <h2>Decrypt Evidence</h2>
+            <p>Upload an `.enc` file and provide your private password to recover the original evidence.</p>
+            <form id="decrypt-form">
+                <div class="input-group">
+                    <label for="decrypt-file">Encrypted File (Cloud)</label>
+                    <select id="decrypt-file" required style="width: 100%; padding: 14px 18px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(0, 0, 0, 0.3); color: var(--text-main); font-size: 16px; outline: none;">
+                        <option value="">Select a file to decrypt...</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="decrypt-password">Private Password</label>
+                    <input type="password" id="decrypt-password" required>
+                </div>
+                <button type="submit" class="btn-primary success" id="submit-decrypt">Decrypt & Download</button>
+            </form>
+            <div id="decrypt-status" class="status-msg"></div>
+        </div>
+    </div>
+
+    <!-- Sensor Modal -->
+    <div id="sensor-modal" class="modal">
+        <div class="modal-content glass-panel">
+            <span class="close-btn">&times;</span>
+            <h2>Arm ESP32 Sensor</h2>
+            <p style="color:var(--text-muted); font-size: 14px; margin-bottom: 15px;">The camera will instantly pre-warm for a lag-free live stream.</p>
+            <form id="sensor-form">
+                <div class="form-group">
+                    <label>Case/Thief Folder Name</label>
+                    <input type="text" id="sensor-folder" placeholder="e.g. Case_402" required>
+                </div>
+                <div class="form-group">
+                    <label>Encryption Password</label>
+                    <input type="password" id="sensor-password" placeholder="For automated encryption" required>
+                </div>
+                <button type="submit" class="btn-primary alert-btn">Arm System Now</button>
+            </form>
+            <div id="sensor-status" class="status-msg"></div>
+        </div>
+    </div>
+
+    <!-- Tamper Alert Modal -->
+    <div id="tamper-modal" class="modal">
+        <div class="modal-content glass-panel border-danger">
+            <span class="close-btn">&times;</span>
+            <h2 style="color: var(--danger);">🚨 Security Audit Results</h2>
+            <div id="tamper-results">
+                <p>Checking integrity...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

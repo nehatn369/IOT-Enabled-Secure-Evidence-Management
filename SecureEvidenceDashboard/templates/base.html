@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ title or 'Secure Evidence Dashboard' }}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.1/css/bootstrap.min.css" integrity="sha512-MG9e+8G8PbnR+aLRCl7TSOR+K3peXnKkB6nMHWUPBYEeWZcI+YWDjai0HtnM88klq7BF9u6j1P3faHkYl9sswQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js" integrity="sha512-+PCN3NQOZMR6r8Zb7Jqs9+Xq+PLzfiOmXtt9Vsk20R0rjv7xLkOLYFE9ha5KaR1qHrd8dMT8K1p6xH6tHgfhvA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+</head>
+<body class="bg-dark text-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom border-secondary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{{ url_for('dashboard') }}">Secure Evidence Dashboard</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    {% if current_user.is_authenticated %}
+                        <li class="nav-item"><a class="nav-link" href="{{ url_for('dashboard') }}">Dashboard</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{{ url_for('evidence') }}">Evidence</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{{ url_for('blockchain') }}">Blockchain</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{{ url_for('cloud') }}">Azure Storage</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{{ url_for('decrypt') }}">Decrypt</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{{ url_for('audit') }}">Audit Logs</a></li>
+                        {% if current_user.role == 'admin' %}
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('users') }}">User Management</a></li>
+                        {% endif %}
+                        <li class="nav-item"><a class="nav-link btn btn-outline-light ms-2" href="{{ url_for('logout') }}">Logout</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container-fluid py-4">
+        <div class="container-lg">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+                        {% for category, message in messages %}
+                            <div class="toast align-items-center text-bg-{{ 'success' if category == 'success' else 'danger' if category == 'danger' else 'warning' if category == 'warning' else 'primary' }} border-0 show" role="alert" aria-live="assertive" aria-atomic="true">
+                                <div class="d-flex">
+                                    <div class="toast-body">{{ message }}</div>
+                                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.1/js/bootstrap.bundle.min.js" integrity="sha512-JrLLqB0hz+9vByZcHYZ+0/WzzSaH1S5pwAGXV2hY7Nq1bwzYq6rEHP12x6n2qKwQ8hcAON2FCHiKlLGP9H/PowlA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

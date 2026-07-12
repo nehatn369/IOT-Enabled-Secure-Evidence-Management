@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div>
+        <h1 class="fw-bold">Azure Storage</h1>
+        <p class="text-muted">Manage blob assets and review storage state directly from the dashboard.</p>
+    </div>
+    <a class="btn btn-outline-light" href="{{ url_for('decrypt') }}">Decrypt Evidence</a>
+</div>
+
+<div class="card card-dark border-secondary shadow-sm overflow-auto">
+    <div class="table-responsive">
+        <table class="table table-dark table-striped mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>Blob Name</th>
+                    <th>Size</th>
+                    <th>Upload Date</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for blob in blobs %}
+                    <tr>
+                        <td>{{ blob.name }}</td>
+                        <td>{{ (blob.size / 1024 / 1024) | round(2) }} MB</td>
+                        <td>{{ blob.last_modified }}</td>
+                        <td class="text-end">
+                            <a href="{{ url_for('azure_download', blob_name=blob.name) }}" class="btn btn-sm btn-outline-light me-2">Download</a>
+                            {% if current_user.role == 'admin' %}
+                                <form method="POST" action="{{ url_for('azure_delete', blob_name=blob.name) }}" class="d-inline">
+                                    {{ csrf_token() }}
+                                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="4" class="text-center py-4">No blobs found in Azure storage.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

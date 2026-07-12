@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="mb-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <h1 class="fw-bold">Dashboard Home</h1>
+            <p class="text-muted">Secure evidence analytics, live status and activity at a glance.</p>
+        </div>
+        <div class="text-end text-muted">
+            <div>Signed in as <strong>{{ current_user.username }}</strong></div>
+            <div>Role: <strong>{{ current_user.role.capitalize() }}</strong></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6 col-xl-3">
+        <div class="card card-dark border-secondary shadow-sm p-3 hover-card">
+            <div class="card-body">
+                <h6 class="text-uppercase text-secondary mb-3">Total Evidence Records</h6>
+                <h2 class="display-6">{{ total_records }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card card-dark border-secondary shadow-sm p-3 hover-card">
+            <div class="card-body">
+                <h6 class="text-uppercase text-secondary mb-3">Azure Files</h6>
+                <h2 class="display-6">{{ azure_count }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card card-dark border-secondary shadow-sm p-3 hover-card">
+            <div class="card-body">
+                <h6 class="text-uppercase text-secondary mb-3">Tampered Records</h6>
+                <h2 class="display-6">{{ tampered_count }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card card-dark border-secondary shadow-sm p-3 hover-card">
+            <div class="card-body">
+                <h6 class="text-uppercase text-secondary mb-3">Active Users</h6>
+                <h2 class="display-6">{{ user_count }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="card card-dark border-secondary shadow-sm p-3">
+            <div class="card-header border-0 bg-transparent">
+                <h5 class="card-title mb-0">Evidence Upload Trend</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="uploadTrendChart" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card card-dark border-secondary shadow-sm p-3">
+            <div class="card-header border-0 bg-transparent">
+                <h5 class="card-title mb-0">Recent Activity</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush text-light">
+                    {% for user in active_users %}
+                        <li class="list-group-item bg-secondary bg-opacity-10 border-secondary mb-2">{{ user.username }}<span class="float-end">{{ user.actions }}</span></li>
+                    {% else %}
+                        <li class="list-group-item bg-secondary bg-opacity-10 border-secondary">No activity yet.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card card-dark border-secondary shadow-sm p-3">
+            <h6 class="text-uppercase text-secondary mb-3">Current Sensor Status</h6>
+            <div class="dashboard-widget">Online</div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card card-dark border-secondary shadow-sm p-3">
+            <h6 class="text-uppercase text-secondary mb-3">Camera Status</h6>
+            <div class="dashboard-widget">Active</div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card card-dark border-secondary shadow-sm p-3">
+            <h6 class="text-uppercase text-secondary mb-3">Azure Status</h6>
+            <div class="dashboard-widget">Connected</div>
+        </div>
+    </div>
+</div>
+
+<script>
+const uploadLabels = {{ monthly_labels | tojson }};
+const uploadCounts = {{ monthly_counts | tojson }};
+const ctx = document.getElementById('uploadTrendChart');
+if (ctx) {
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: uploadLabels.reverse(),
+            datasets: [{
+                label: 'Uploads',
+                data: uploadCounts.reverse(),
+                borderColor: '#39a0ff',
+                backgroundColor: 'rgba(57,160,255,0.2)',
+                fill: true,
+                tension: 0.35,
+                pointRadius: 4,
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false },
+            },
+            scales: {
+                x: { grid: { display: false }, ticks: { color: '#cbd5e1' } },
+                y: { grid: { color: 'rgba(148,163,184,.2)' }, ticks: { color: '#cbd5e1' } }
+            }
+        }
+    });
+}
+</script>
+{% endblock %}
